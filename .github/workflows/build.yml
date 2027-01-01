@@ -66,27 +66,28 @@ jobs:
           echo "--- brx.html di APK:"; unzip -p "$APK" assets/brx.html | wc -c
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging "$APK" | head -12 || true
+          echo "--- orientasi layar di manifest APK:"; "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml | grep -iE "screenOrientation|versionName|versionCode" | head -6 || true
           APKSIGNER=$(ls "$BT"/apksigner 2>/dev/null || true)
           if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs "$APK" | head -6 || true; fi
           sha256sum "$APK" | tee apk.sha256
-          cp "$APK" app/build/outputs/apk/debug/BRX-v1.2-debug.apk
-          ( cd app/build/outputs/apk/debug && sha256sum BRX-v1.2-debug.apk | tee BRX-v1.2-debug.apk.sha256 )
+          cp "$APK" app/build/outputs/apk/debug/BRX-v1.3-debug.apk
+          ( cd app/build/outputs/apk/debug && sha256sum BRX-v1.3-debug.apk | tee BRX-v1.3-debug.apk.sha256 )
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: brx-debug-apk
           path: |
-            android/app/build/outputs/apk/debug/BRX-v1.2-debug.apk
-            android/app/build/outputs/apk/debug/BRX-v1.2-debug.apk.sha256
+            android/app/build/outputs/apk/debug/BRX-v1.3-debug.apk
+            android/app/build/outputs/apk/debug/BRX-v1.3-debug.apk.sha256
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release delete v1.2 --yes --cleanup-tag >/dev/null 2>&1 || true
-          gh release create v1.2 android/app/build/outputs/apk/debug/BRX-v1.2-debug.apk android/app/build/outputs/apk/debug/BRX-v1.2-debug.apk.sha256 web/brx.html \
-            --title "BRX v1.2 — Batavia Roleplay Xtreme" \
-            --notes "APK debug Android v1.2: karakter MC baru (pria, hoodie hitam, 20 bone, 7 animasi), rumah modern B-12/B-14/B-16, shader PBR+SSAO+shadow+bloom+refleksi (low/med/high), GT-R R35 gunmetal. Perbaikan: pohon/prop tidak lagi di badan jalan, analog kanan/kiri sudah benar, efek tabrakan realistis (penyok, panel lepas, percikan api, kaca pecah, asap kap, lampu pecah, kamera getar, damage meter). by Sabril. Install: aktifkan 'Install unknown apps' lalu buka file APK."
-          gh release view v1.2 --json assets --jq '.assets[] | [.name, .size] | @tsv'
+          gh release delete v1.3 --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create v1.3 android/app/build/outputs/apk/debug/BRX-v1.3-debug.apk android/app/build/outputs/apk/debug/BRX-v1.3-debug.apk.sha256 web/brx.html \
+            --title "BRX v1.3 — Batavia Roleplay Xtreme" \
+            --notes "APK debug Android v1.3: kendali kendaraan dua mode (joystick setir + tombol GAS besar & REM gaya game balap, tombol KAMERA & TURUN), hidung Nissan GT-R R35 dirombak (lampu LED + DRL, grille berslat chrome, badge, intake samping, splitter karbon), garis biru Fresnel di badan karakter dihapus (rim halus hanya sisi depan), kamera dalam mobil lebih dekat & rendah sehingga hidung tidak tertutup atap, APK terkunci lanskap (sensorLandscape). by Sabril. Install: aktifkan 'Install unknown apps' lalu buka file APK."
+          gh release view v1.3 --json assets --jq '.assets[] | [.name, .size] | @tsv'
