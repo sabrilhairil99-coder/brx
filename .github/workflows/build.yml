@@ -3,6 +3,10 @@ name: Build BRX APK
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'android/**'
+      - 'web/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -47,20 +51,24 @@ jobs:
           APKSIGNER=$(ls "$BT"/apksigner 2>/dev/null || true)
           if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs "$APK" | head -6 || true; fi
           sha256sum "$APK" | tee apk.sha256
+          cp "$APK" BRX-v1.0-debug.apk
+          sha256sum BRX-v1.0-debug.apk | tee BRX-v1.0-debug.apk.sha256
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: brx-debug-apk
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/apk.sha256
+            android/app/build/outputs/apk/debug/BRX-v1.0-debug.apk
+            android/app/build/outputs/apk/debug/BRX-v1.0-debug.apk.sha256
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --title "BRX v1.0 — Batavia Roleplay Xtreme" --notes "APK debug (WebView offline, assets/brx.html). by Sabril."
-          gh release upload v1.0 android/app/build/outputs/apk/debug/app-debug.apk#BRX-v1.0-debug.apk android/apk.sha256#BRX-v1.0-debug.apk.sha256 --clobber
+          gh release delete v1.0 --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create v1.0 android/app/build/outputs/apk/debug/BRX-v1.0-debug.apk android/app/build/outputs/apk/debug/BRX-v1.0-debug.apk.sha256 \
+            --title "BRX v1.0 — Batavia Roleplay Xtreme" \
+            --notes "APK debug Android (WebView offline, assets/brx.html). by Sabril. Install: aktifkan 'Install unknown apps' lalu buka file APK."
           gh release view v1.0 --json assets --jq '.assets[] | [.name, .size] | @tsv'
