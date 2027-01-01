@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="BATAVIA ROLEPLAY XTREME (BRX) v1.1 — open world 3D cyberpunk Batavia by Sabril">
+<meta name="description" content="BATAVIA ROLEPLAY XTREME (BRX) v1.2 — open world 3D cyberpunk Batavia by Sabril">
 <title>BRX — Batavia Roleplay Xtreme · by Sabril</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2305030f'/%3E%3Ctext x='32' y='42' font-family='Arial Black' font-style='italic' font-size='26' font-weight='900' text-anchor='middle' fill='%23fff'%3EBRX%3C/text%3E%3C/svg%3E">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -258,7 +258,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div class="subTitle">BATAVIA ROLEPLAY XTREME</div>
     <div class="tagline">YOUR CITY. YOUR STORY.</div>
     <div class="tapHint">TAP UNTUK MULAI</div>
-    <div class="splashFoot">v1.0 · WebGL single-file · dibuat untuk Android</div>
+    <div class="splashFoot">v1.2 · WebGL single-file · dibuat untuk Android</div>
   </div>
 </div>
 
@@ -295,7 +295,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     </div>
     <button data-act="credits" class="mWide"><span>CREDITS</span></button>
   </div>
-  <div class="menuFoot">v1.1 · Prototipe 3D Open World · Three.js r158 offline</div>
+  <div class="menuFoot">v1.2 · Prototipe 3D Open World · Three.js r158 offline</div>
 </div>
 
 <!-- ============ PANELS ============ -->
