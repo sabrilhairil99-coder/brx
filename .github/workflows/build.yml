@@ -51,8 +51,8 @@ jobs:
           APKSIGNER=$(ls "$BT"/apksigner 2>/dev/null || true)
           if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs "$APK" | head -6 || true; fi
           sha256sum "$APK" | tee apk.sha256
-          cp "$APK" BRX-v1.0-debug.apk
-          sha256sum BRX-v1.0-debug.apk | tee BRX-v1.0-debug.apk.sha256
+          cp "$APK" app/build/outputs/apk/debug/BRX-v1.0-debug.apk
+          ( cd app/build/outputs/apk/debug && sha256sum BRX-v1.0-debug.apk | tee BRX-v1.0-debug.apk.sha256 )
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
