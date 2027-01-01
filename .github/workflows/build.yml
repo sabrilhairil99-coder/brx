@@ -46,6 +46,11 @@ jobs:
           ls android/app/src/main/assets/audio | wc -l
           head -c 60 android/app/src/main/assets/brx.html; echo
 
+      - name: Reassemble web brx.html
+        run: |
+          cat web_parts/brx.html.p* > web/brx.html
+          ls -la web/brx.html
+
       - name: Assemble debug APK
         working-directory: android
         run: gradle --no-daemon --stacktrace assembleDebug
@@ -56,7 +61,9 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           ls -la "$APK"
           unzip -l "$APK" | grep -E "AndroidManifest|classes|assets/brx|mipmap|resources.arsc" || true
-          echo "--- audio di APK:"; unzip -l "$APK" | grep -c "assets/audio/.*ogg" || true
+          echo "--- audio di APK:"; unzip -l "$APK" | grep "assets/audio/.*ogg" | awk '{print $1, $4}'
+          echo "--- ringkasan isi APK:"; unzip -l "$APK" | tail -1
+          echo "--- brx.html di APK:"; unzip -p "$APK" assets/brx.html | wc -c
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging "$APK" | head -12 || true
           APKSIGNER=$(ls "$BT"/apksigner 2>/dev/null || true)
@@ -79,7 +86,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release delete v1.1 --yes --cleanup-tag >/dev/null 2>&1 || true
-          gh release create v1.1 android/app/build/outputs/apk/debug/BRX-v1.1-debug.apk android/app/build/outputs/apk/debug/BRX-v1.1-debug.apk.sha256 \
+          gh release create v1.1 android/app/build/outputs/apk/debug/BRX-v1.1-debug.apk android/app/build/outputs/apk/debug/BRX-v1.1-debug.apk.sha256 web/brx.html \
             --title "BRX v1.1 — Batavia Roleplay Xtreme" \
-            --notes "APK debug Android v1.1 (WebView offline, aset GLB + 15 lagu OGG eksternal di assets/audio). by Sabril. Install: aktifkan 'Install unknown apps' lalu buka file APK."
+            --notes "APK debug Android v1.1 (WebView offline, aset GLB + 15 lagu OGG eksternal di assets/audio; plus brx.html web single-file 3 lagu inti). by Sabril. Install: aktifkan 'Install unknown apps' lalu buka file APK."
           gh release view v1.1 --json assets --jq '.assets[] | [.name, .size] | @tsv'
